@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.name }} · Calendar{% endblock %}
+{% block content %}
+<section class="module-header"><div><a class="calendar-back-link" href="{{ calendar_url }}"><i data-lucide="arrow-left"></i>Back to day</a><p class="eyebrow">Calendar event · {{ event.get_category_display }}</p><h1>{{ event.name }}</h1></div>
+  <div class="calendar-header-actions"><a class="secondary-button" href="{% url 'calendar_event_edit' event.pk %}"><i data-lucide="pencil"></i>Edit</a><a class="danger-button" href="{% url 'calendar_event_delete' event.pk %}"><i data-lucide="trash-2"></i>Delete</a></div>
+</section>
+<article class="calendar-event-detail">
+  <div class="calendar-event-detail-meta"><span><i data-lucide="calendar-days"></i>{{ event.date|date:user_preferences.date_format }}</span><span><i data-lucide="clock-3"></i>{% if event.all_day %}All day{% elif event.start_time %}{{ event.start_time|time:user_preferences.time_format }}{% if event.end_time %} – {{ event.end_time|time:user_preferences.time_format }}{% endif %}{% else %}Time not set{% endif %}</span>{% if event.location %}<span><i data-lucide="map-pin"></i>{{ event.location }}</span>{% endif %}</div>
+  {% if event.description %}<div class="calendar-event-description">{{ event.description|linebreaksbr }}</div>{% endif %}
+  {% if event.link %}<a class="project-external-link" href="{{ event.link }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Open event link</a>{% endif %}
+</article>
+{% endblock %}

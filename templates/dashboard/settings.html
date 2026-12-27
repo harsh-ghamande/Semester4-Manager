@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Settings · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header settings-header">
+  <div><p class="eyebrow">Your workspace</p><h1>Settings</h1><p>Personalize your profile, academic details, and preferences.</p></div>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<nav class="settings-jump-nav" aria-label="Settings categories">
+  <a href="#profile">Profile</a><a href="#appearance">Appearance</a><a href="#academic">Academic</a><a href="#general">Preferences</a><a href="#data">Data &amp; backups</a><a href="#about">About</a>
+</nav>
+
+<form method="post" enctype="multipart/form-data" class="settings-form">
+  {% csrf_token %}
+  {% for section, fields in field_groups %}
+    <section class="settings-section" id="{{ section }}">
+      <div class="settings-section-heading">
+        <div>
+          {% if section == 'profile' %}<p class="eyebrow">About you</p><h2>Profile</h2>
+          {% elif section == 'appearance' %}<p class="eyebrow">Make it yours</p><h2>Appearance</h2>
+          {% elif section == 'academic' %}<p class="eyebrow">Entered manually</p><h2>Academic settings</h2>
+          {% else %}<p class="eyebrow">Your defaults</p><h2>General preferences</h2>{% endif %}
+        </div>
+        {% if section == 'profile' and user_preferences.profile_picture %}<img class="profile-picture-preview" src="{% url 'settings_profile_picture' %}" alt="Profile picture">{% endif %}
+      </div>
+      <div class="settings-field-grid">
+        {% for field in fields %}
+          <div class="settings-field {% if field.name == 'bio' %}settings-field-wide{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+  {% if settings_form.non_field_errors %}<div class="settings-errors">{% for error in settings_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+  <div class="settings-save-row"><button class="primary-button" type="submit"><i data-lucide="save"></i>Save changes</button></div>
+</form>
+
+<section class="settings-section" id="data">
+  <div class="settings-section-heading"><div><p class="eyebrow">Protect and manage your records</p><h2>Data management &amp; backups</h2></div></div>
+  <div class="settings-action-grid">
+    <article class="settings-action-card">
+      <span class="settings-action-icon"><i data-lucide="database-backup"></i></span>
+      <h3>Full application backup</h3>
+      <p>Downloads a validated SQLite database and uploaded media archive.</p>
+      <a class="secondary-button" href="{% url 'settings_backup_download' %}"><i data-lucide="download"></i>Download backup</a>
+    </article>
+    <article class="settings-action-card">
+      <span class="settings-action-icon"><i data-lucide="file-up"></i></span>
+      <h3>Import backup</h3>
+      <p>Only compatible Semester4-Manager archives are accepted. A safety backup is saved before replacement.</p>
+      <form method="post" action="{% url 'settings_backup_import' %}" enctype="multipart/form-data" class="backup-import-form">
+        {% csrf_token %}
+        <label for="{{ backup_form.backup_file.id_for_label }}">{{ backup_form.backup_file.label }}</label>
+        {{ backup_form.backup_file }}
+        {% for error in backup_form.backup_file.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <label class="confirmation-check">{{ backup_form.confirm_replace }}<span>{{ backup_form.confirm_replace.label }}</span></label>
+        {% for error in backup_form.confirm_replace.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <button type="submit" class="secondary-button">Validate and import</button>
+      </form>
+    </article>
+    <article class="settings-action-card">
+      <span class="settings-action-icon"><i data-lucide="file-spreadsheet"></i></span>
+      <h3>Export records</h3>
+      <p>Download your tasks or assignments as CSV files.</p>
+      <div class="settings-inline-actions"><a class="secondary-button" href="{% url 'settings_data_export' 'tasks' %}">Export tasks</a><a class="secondary-button" href="{% url 'settings_data_export' 'assignments' %}">Export assignments</a></div>
+    </article>
+    <article class="settings-action-card">
+      <span class="settings-action-icon"><i data-lucide="hard-drive"></i></span>
+      <h3>Uploaded file storage</h3>
+      <p>{{ storage_usage|filesizeformat }} currently used in media storage.</p>
+    </article>
+    <article class="settings-action-card">
+      <span class="settings-action-icon"><i data-lucide="list-checks"></i></span>
+      <h3>Clear completed tasks</h3>
+      <p>Deletes completed tasks only, after entering a confirmation phrase.</p>
+      <a class="secondary-button" href="{% url 'settings_clear_completed' %}">Review and confirm</a>
+    </article>
+    <article class="settings-action-card settings-danger-card">
+      <span class="settings-action-icon"><i data-lucide="triangle-alert"></i></span>
+      <h3>Reset application data</h3>
+      <p>Removes academic and Personal Development records, including Notes files. Profile, preferences, and administration data are retained; a full backup is created first.</p>
+      <a class="danger-button" href="{% url 'settings_reset_data' %}">Review reset</a>
+    </article>
+  </div>
+</section>
+
+<section class="settings-section about-section" id="about">
+  <div class="settings-section-heading"><div><p class="eyebrow">Application information</p><h2>About Semester4-Manager</h2></div></div>
+  <dl class="about-details">
+    <div><dt>Application</dt><dd>Semester4-Manager</dd></div>
+    <div><dt>Version</dt><dd>{{ app_version }}</dd></div>
+    <div><dt>Framework</dt><dd>Django {{ django_version }}</dd></div>
+    <div><dt>Technology</dt><dd>Python {{ python_version }} · SQLite {{ sqlite_version }}</dd></div>
+    <div><dt>Credits</dt><dd>Built for personal and academic planning.</dd></div>
+  </dl>
+</section>
+{% endblock %}

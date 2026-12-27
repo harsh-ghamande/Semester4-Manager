@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Calendar{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow">Weekly timetable</p><h1>{{ title }}</h1><p>This schedule repeats on the selected weekday.</p></div></section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<section class="form-panel">
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    {% if form.non_field_errors %}{% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}{% endif %}
+    <div class="form-actions"><a href="{% url 'calendar_timetable' %}" class="secondary-button">Cancel</a><button class="primary-button" type="submit">Save lecture</button></div>
+  </form>
+</section>
+{% endblock %}

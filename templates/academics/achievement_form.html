@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow">Personal progress</p><h1>{{ title }}</h1><p>Record a milestone you want to remember.</p></div></section>
+<section class="form-panel">
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    <div class="form-actions"><a href="{% url 'progress' %}" class="secondary-button">Cancel</a><button class="primary-button" type="submit">Save achievement</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Personal Development · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header personal-header">
+  <div><p class="eyebrow">Your growth, at your pace</p><h1>Personal Development</h1><p>Keep personal goals, skills, learning, interests, and activities in one private workspace.</p></div>
+  <a class="primary-button" href="{{ create_url }}"><i data-lucide="plus"></i>{{ create_label }}</a>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+{% include 'academics/includes/personal_section_nav.html' %}
+<section class="personal-section-heading">
+  <div><p class="eyebrow">Personal workspace</p><h2>{{ section_title }}</h2><p>{{ section_description }}</p></div>
+</section>
+{% if category_options or status_options %}
+<form class="filter-bar personal-filter" method="get" action="{% url 'personal_development' %}">
+  <input type="hidden" name="section" value="{{ active_section }}">
+  {% if category_options %}<label for="personal-category">Category</label><select id="personal-category" name="category"><option value="">All categories</option>{% for value, label in category_options %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
+  {% if status_options %}<label for="personal-status">Status</label><select id="personal-status" name="status"><option value="">All statuses</option>{% for value, label in status_options %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
+  <button class="secondary-button" type="submit">Apply filters</button>
+</form>
+{% endif %}
+
+{% if records %}
+  <div class="personal-card-grid">
+    {% for record in records %}
+      {% if active_section == 'goals' %}
+        <article class="personal-card">
+          <div class="personal-card-top"><span class="personal-category">{{ record.get_category_display }}</span><span class="personal-status-badge {{ record.status }}">{{ record.get_status_display }}</span></div>
+          <h3><a href="{% url 'personal_goal_detail' record.pk %}">{{ record.name }}</a></h3>
+          {% if record.description %}<p class="personal-card-description">{{ record.description|linebreaksbr }}</p>{% endif %}
+          <div class="personal-progress-label"><span>Checklist progress</span><b>{{ record.checklist_percentage }}%</b></div>
+          <div class="personal-progress-track" role="progressbar" aria-valuenow="{{ record.checklist_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ record.name }} checklist progress"><span style="width:{{ record.checklist_percentage }}%"></span></div>
+          <div class="personal-card-meta"><span>{{ record.checklist_completed }} of {{ record.checklist_total }} steps</span>{% if record.target_date %}<span>Target {{ record.target_date|date:user_preferences.date_format }}</span>{% endif %}</div>
+          <div class="personal-card-actions"><a class="secondary-button" href="{% url 'personal_goal_detail' record.pk %}">View checklist</a><div class="row-actions"><a href="{% url 'personal_goal_edit' record.pk %}" aria-label="Edit {{ record.name }}"><i data-lucide="pencil"></i></a><a href="{% url 'personal_goal_delete' record.pk %}" aria-label="Delete {{ record.name }}"><i data-lucide="trash-2"></i></a></div></div>
+          {% if record.status != 'completed' %}<form class="personal-complete-form" method="post" action="{% url 'personal_goal_complete' record.pk %}">{% csrf_token %}<button class="text-action" type="submit"><i data-lucide="check"></i>Mark completed</button></form>{% endif %}
+        </article>
+      {% elif active_section == 'skills' %}
+        <article class="personal-card">
+          <div class="personal-card-top"><span class="personal-category">{{ record.category }}</span><span class="personal-status-badge {{ record.status }}">{{ record.get_status_display }}</span></div>
+          <h3>{{ record.name }}</h3>
+          <div class="skill-proficiency"><div><small>Current</small><b>{{ record.get_current_proficiency_display }}</b></div><i data-lucide="arrow-right"></i><div><small>Target</small><b>{{ record.get_target_proficiency_display }}</b></div></div>
+          {% if record.notes %}<p class="personal-card-description">{{ record.notes|linebreaksbr }}</p>{% endif %}
+          <div class="personal-card-actions"><span class="personal-card-spacer"></span><div class="row-actions"><a href="{% url 'skill_edit' record.pk %}" aria-label="Edit {{ record.name }}"><i data-lucide="pencil"></i></a><a href="{% url 'skill_delete' record.pk %}" aria-label="Delete {{ record.name }}"><i data-lucide="trash-2"></i></a></div></div>
+        </article>
+      {% elif active_section == 'learning' %}
+        <article class="personal-card">
+          <div class="personal-card-top"><span class="personal-category">{{ record.category }}</span><span class="personal-status-badge {{ record.status }}">{{ record.get_status_display }}</span></div>
+          <h3>{{ record.title }}</h3>
+          {% if record.platform %}<p class="personal-card-source">{{ record.platform }}</p>{% endif %}
+          <div class="personal-card-meta"><span>Started {{ record.start_date|date:user_preferences.date_format }}</span>{% if record.target_completion_date %}<span>Target {{ record.target_completion_date|date:user_preferences.date_format }}</span>{% endif %}</div>
+          {% if record.external_link %}<a class="personal-external-link" href="{{ record.external_link }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Open learning link</a>{% endif %}
+          <div class="personal-card-actions"><span class="personal-card-spacer"></span><div class="row-actions"><a href="{% url 'learning_edit' record.pk %}" aria-label="Edit {{ record.title }}"><i data-lucide="pencil"></i></a><a href="{% url 'learning_delete' record.pk %}" aria-label="Delete {{ record.title }}"><i data-lucide="trash-2"></i></a></div></div>
+        </article>
+      {% elif active_section == 'interests' %}
+        <article class="personal-card">
+          <div class="personal-card-top"><span class="personal-category">{{ record.category }}</span><div class="row-actions"><a href="{% url 'interest_edit' record.pk %}" aria-label="Edit {{ record.name }}"><i data-lucide="pencil"></i></a><a href="{% url 'interest_delete' record.pk %}" aria-label="Delete {{ record.name }}"><i data-lucide="trash-2"></i></a></div></div>
+          <h3>{{ record.name }}</h3>
+          {% if record.description %}<p class="personal-card-description">{{ record.description|linebreaksbr }}</p>{% endif %}
+          {% if record.notes %}<p class="personal-card-notes">{{ record.notes|linebreaksbr }}</p>{% endif %}
+          {% if record.link %}<a class="personal-external-link" href="{{ record.link }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Explore link</a>{% endif %}
+        </article>
+      {% else %}
+        <article class="personal-card">
+          <div class="personal-card-top"><span class="personal-category">{{ record.category }}</span><span class="personal-activity-date">{{ record.date|date:user_preferences.date_format }}</span></div>
+          <h3>{{ record.name }}</h3>
+          {% if record.role %}<p class="personal-card-source">{{ record.role }}</p>{% endif %}
+          {% if record.description %}<p class="personal-card-description">{{ record.description|linebreaksbr }}</p>{% endif %}
+          {% if record.related_link %}<a class="personal-external-link" href="{{ record.related_link }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Open related link</a>{% endif %}
+          <div class="personal-card-actions"><span class="personal-card-spacer"></span><div class="row-actions"><a href="{% url 'personal_activity_edit' record.pk %}" aria-label="Edit {{ record.name }}"><i data-lucide="pencil"></i></a><a href="{% url 'personal_activity_delete' record.pk %}" aria-label="Delete {{ record.name }}"><i data-lucide="trash-2"></i></a></div></div>
+        </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="module-empty personal-empty"><span><i data-lucide="sparkles"></i></span><h2>{{ empty_title }}</h2><p>Only information you add appears here. Nothing is prefilled or generated automatically.</p><a class="primary-button" href="{{ create_url }}"><i data-lucide="plus"></i>{{ create_label }}</a></div>
+{% endif %}
+{% endblock %}

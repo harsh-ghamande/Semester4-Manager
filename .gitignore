@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+backups/
+media/*
+!media/.gitkeep
+.env
+.DS_Store

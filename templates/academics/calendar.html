@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Calendar · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header calendar-header">
+  <div><p class="eyebrow">Plan your time</p><h1>Calendar</h1><p>Schedules, deadlines, and personal events in one place.</p></div>
+  <div class="calendar-header-actions"><a class="secondary-button" href="{{ timetable_url }}"><i data-lucide="table-properties"></i>Weekly timetable</a><a class="primary-button" href="{% url 'calendar_event_create' %}?date={{ selected_date|date:'Y-m-d' }}"><i data-lucide="plus"></i>Add event</a></div>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<section class="calendar-toolbar">
+  <div class="calendar-period-controls">
+    <div class="calendar-view-switch" aria-label="Calendar view">
+      <a class="{% if view_name == 'month' %}selected{% endif %}" href="{{ view_urls.month }}">Month</a>
+      <a class="{% if view_name == 'week' %}selected{% endif %}" href="{{ view_urls.week }}">Week</a>
+      <a class="{% if view_name == 'day' %}selected{% endif %}" href="{{ view_urls.day }}">Day</a>
+    </div>
+    <div class="calendar-navigation">
+      <a class="calendar-icon-button" href="{{ previous_url }}" aria-label="Previous {{ view_name }}"><i data-lucide="chevron-left"></i></a>
+      <a class="calendar-icon-button" href="{{ today_url }}">Today</a>
+      <a class="calendar-icon-button" href="{{ next_url }}" aria-label="Next {{ view_name }}"><i data-lucide="chevron-right"></i></a>
+      <h2>{{ heading }}</h2>
+    </div>
+  </div>
+  <form class="calendar-search" method="get">
+    <input type="hidden" name="view" value="{{ view_name }}"><input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+    <label class="visually-hidden" for="calendar-search">Search events by name</label><input class="form-control" id="calendar-search" type="search" name="q" value="{{ search }}" placeholder="Search events">
+    <button class="secondary-button" type="submit">Search</button>
+  </form>
+</section>
+
+<nav class="calendar-filters" aria-label="Calendar category filters">
+  {% for filter in category_urls %}<a class="{% if selected_category == filter.value %}selected{% endif %}" href="{{ filter.url }}">{{ filter.label }}</a>{% endfor %}
+</nav>
+
+<details class="calendar-notification-settings">
+  <summary><i data-lucide="bell"></i><span>Browser reminders</span><small>{% if notification_preferences.enabled %}Enabled · {{ notification_preferences.get_reminder_minutes_display }}{% else %}Off{% endif %}</small></summary>
+  <div class="calendar-notification-content">
+    <form method="post" action="{% url 'calendar_notification_settings' %}" class="calendar-notification-form">{% csrf_token %}
+      <label class="calendar-checkbox-field">{{ notification_form.enabled }}<span>{{ notification_form.enabled.label }}</span></label>
+      {% for error in notification_form.enabled.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      <div class="calendar-reminder-field"><label for="{{ notification_form.reminder_minutes.id_for_label }}">{{ notification_form.reminder_minutes.label }}</label>{{ notification_form.reminder_minutes }}</div>
+      <button class="secondary-button" type="submit">Save reminder settings</button>
+    </form>
+    <div class="calendar-permission">
+      <div><b>Browser permission</b><p id="calendar-notification-status" role="status">Permission is checked in this browser. Notifications run only while this page is open.</p></div>
+      <button class="secondary-button" id="request-calendar-notification" type="button">Allow notifications</button>
+    </div>
+    <p class="calendar-notification-note">All-day events use 9:00 AM local time for reminders. Browser reminders do not run when the application is closed.</p>
+  </div>
+</details>
+
+{% if view_name == 'month' %}
+<section class="calendar-month" aria-label="{{ heading }} calendar">
+  <div class="calendar-month-weekdays">{% for label in weekday_labels %}<span>{{ label|slice:":3" }}</span>{% endfor %}</div>
+  <div class="calendar-month-grid">
+    {% for week in weeks %}{% for day in week %}
+    <article class="calendar-month-day {% if not day.in_month %}outside-month{% endif %} {% if day.is_today %}is-today{% endif %}">
+      <a class="calendar-day-number" href="{% url 'calendar' %}?view=day&amp;date={{ day.date|date:'Y-m-d' }}{% if selected_category %}&amp;category={{ selected_category }}{% endif %}{% if search %}&amp;q={{ search|urlencode }}{% endif %}">{{ day.date.day }}</a>
+      <div class="calendar-month-items">
+        {% for item in day.items %}<a class="calendar-month-item category-{{ item.category }} {% if item.completed %}is-complete{% endif %}" href="{{ item.url }}" title="{{ item.title }} · {{ item.kind_label }}">
+          {% if item.all_day %}<span class="calendar-item-time">All day</span>{% elif item.start_time %}<span class="calendar-item-time">{{ item.start_time|time:user_preferences.time_format }}</span>{% endif %}
+          <span class="calendar-item-title">{{ item.title }}</span>{% if item.completed %}<i data-lucide="circle-check"></i>{% endif %}
+        </a>{% endfor %}
+      </div>
+    </article>
+    {% endfor %}{% endfor %}
+  </div>
+</section>
+{% elif view_name == 'week' %}
+<section class="calendar-week-scroll" aria-label="Weekly calendar">
+  <div class="calendar-week-grid">
+    <div class="calendar-week-time-column">
+      <div class="calendar-week-day-heading calendar-time-heading">Time</div>
+      <div class="calendar-week-special-heading">All day</div><div class="calendar-week-special-heading">No time</div>
+      <div class="calendar-time-rail">{% for hour in hours %}<span>{{ hour.label }}</span>{% endfor %}</div>
+    </div>
+    {% for day in days %}<div class="calendar-week-day-column">
+      <a class="calendar-week-day-heading {% if day.is_today %}is-today{% endif %}" href="{% url 'calendar' %}?view=day&amp;date={{ day.date|date:'Y-m-d' }}{% if selected_category %}&amp;category={{ selected_category }}{% endif %}{% if search %}&amp;q={{ search|urlencode }}{% endif %}"><b>{{ day.date|date:"D" }}</b><span>{{ day.date.day }}</span></a>
+      <div class="calendar-week-special-items">{% for item in day.all_day_items %}<a class="calendar-week-chip category-{{ item.category }} {% if item.completed %}is-complete{% endif %}" href="{{ item.url }}">{{ item.title }}</a>{% empty %}<span class="calendar-no-item">—</span>{% endfor %}</div>
+      <div class="calendar-week-special-items untimed-items">{% for item in day.untimed_items %}<a class="calendar-week-chip category-{{ item.category }}" href="{{ item.url }}">{{ item.title }}</a>{% empty %}<span class="calendar-no-item">—</span>{% endfor %}</div>
+      <div class="calendar-day-track">
+        {% for item in day.timed_items %}<a class="calendar-timeline-item category-{{ item.category }} {% if item.completed %}is-complete{% endif %}" style="top:{{ item.timeline_top }}px;height:{{ item.timeline_height }}px" href="{{ item.url }}" title="{{ item.title }} · {{ item.start_time|time:user_preferences.time_format }}{% if item.end_time %}–{{ item.end_time|time:user_preferences.time_format }}{% endif %}">
+          <b>{{ item.start_time|time:user_preferences.time_format }}{% if item.end_time %}–{{ item.end_time|time:user_preferences.time_format }}{% endif %}</b><span>{{ item.title }}</span>
+        </a>{% endfor %}
+      </div>
+    </div>{% endfor %}
+  </div>
+</section>
+{% else %}
+{% with day=days.0 %}
+<section class="calendar-day-view">
+  <div class="calendar-day-section"><h2><i data-lucide="sun"></i>All-day events</h2>
+    {% if day.all_day_items %}<div class="calendar-day-event-list">{% for item in day.all_day_items %}<a class="calendar-day-event category-{{ item.category }} {% if item.completed %}is-complete{% endif %}" href="{{ item.url }}"><span class="calendar-category-dot"></span><span><b>{{ item.title }}</b><small>{{ item.kind_label }} · All day{% if item.location %} · {{ item.location }}{% endif %}</small></span><i data-lucide="arrow-up-right"></i></a>{% endfor %}</div>{% else %}<p class="calendar-empty-inline">No all-day events.</p>{% endif %}
+  </div>
+  {% if day.untimed_items %}<div class="calendar-day-section"><h2><i data-lucide="clock-3"></i>Time not set</h2><div class="calendar-day-event-list">{% for item in day.untimed_items %}<a class="calendar-day-event category-{{ item.category }}" href="{{ item.url }}"><span class="calendar-category-dot"></span><span><b>{{ item.title }}</b><small>{{ item.kind_label }}{% if item.location %} · {{ item.location }}{% endif %}</small></span><i data-lucide="arrow-up-right"></i></a>{% endfor %}</div></div>{% endif %}
+  <div class="calendar-day-section"><h2><i data-lucide="calendar-clock"></i>Schedule</h2>
+    {% if day.timed_items %}<div class="calendar-day-event-list">{% for item in day.timed_items %}<a class="calendar-day-event category-{{ item.category }} {% if item.completed %}is-complete{% endif %}" href="{{ item.url }}"><span class="calendar-day-time">{{ item.start_time|time:user_preferences.time_format }}{% if item.end_time %}<small>{{ item.end_time|time:user_preferences.time_format }}</small>{% endif %}</span><span class="calendar-category-dot"></span><span><b>{{ item.title }}</b><small>{{ item.kind_label }}{% if item.location %} · {{ item.location }}{% endif %}{% if item.completed %} · Completed{% endif %}</small></span><i data-lucide="arrow-up-right"></i></a>{% endfor %}</div>{% else %}<p class="calendar-empty-inline">No timed activities for this day.</p>{% endif %}
+  </div>
+  {% if not day.items %}<div class="module-empty compact-empty"><span><i data-lucide="calendar-days"></i></span><h2>Nothing scheduled</h2><p>Add an event, assignment, or weekly lecture to see it here.</p><a class="primary-button" href="{% url 'calendar_event_create' %}?date={{ day.date|date:'Y-m-d' }}">Add event</a></div>{% endif %}
+</section>
+{% endwith %}
+{% endif %}
+{{ notification_config|json_script:"calendar-notification-config" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/calendar-notifications.js' %}"></script>{% endblock %}

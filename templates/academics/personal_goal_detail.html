@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ goal.name }} · Personal Development{% endblock %}
+{% block content %}
+<section class="module-header personal-header">
+  <div><p class="eyebrow">Personal Development · Goal</p><h1>{{ goal.name }}</h1><p>{{ goal.get_category_display }} · {{ goal.get_status_display }}{% if goal.target_date %} · Target {{ goal.target_date|date:user_preferences.date_format }}{% endif %}</p></div>
+  <div class="personal-header-actions"><a class="secondary-button" href="{% url 'personal_development' %}?section=goals">Back to goals</a><a class="primary-button" href="{% url 'personal_goal_edit' goal.pk %}"><i data-lucide="pencil"></i>Edit goal</a></div>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+{% include 'academics/includes/personal_section_nav.html' %}
+<section class="personal-goal-summary">
+  {% if goal.description %}<p>{{ goal.description|linebreaksbr }}</p>{% endif %}
+  <div class="personal-progress-label"><span>{{ goal.checklist_completed }} of {{ goal.checklist_total }} steps completed</span><b>{{ goal.checklist_percentage }}%</b></div>
+  <div class="personal-progress-track" role="progressbar" aria-valuenow="{{ goal.checklist_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Goal checklist progress"><span style="width:{{ goal.checklist_percentage }}%"></span></div>
+  {% if goal.status != 'completed' %}<form method="post" action="{% url 'personal_goal_complete' goal.pk %}">{% csrf_token %}<button class="primary-button" type="submit"><i data-lucide="check"></i>Mark goal completed</button></form>{% endif %}
+</section>
+<section class="personal-checklist-section">
+  <div class="section-heading"><div><p class="eyebrow">Small steps add up</p><h2>Goal checklist</h2></div></div>
+  <form method="post" action="{% url 'goal_checklist_create' goal.pk %}" class="personal-checklist-add">{% csrf_token %}<div class="form-field"><label for="{{ checklist_form.description.id_for_label }}">{{ checklist_form.description.label }}</label>{{ checklist_form.description }}{% for error in checklist_form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div><button class="primary-button" type="submit"><i data-lucide="plus"></i>Add step</button></form>
+  {% if checklist_form.non_field_errors %}<div class="settings-errors">{% for error in checklist_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+  <div class="personal-checklist-columns">
+    <section><h3>To do <span class="count-chip">{{ pending_items|length }}</span></h3>{% if pending_items %}<div class="personal-checklist-list">{% for item in pending_items %}<article class="personal-checklist-item"><form method="post" action="{% url 'goal_checklist_toggle' goal.pk item.pk %}">{% csrf_token %}<input type="hidden" name="completed" value="on"><button type="submit" class="personal-check-toggle" aria-label="Mark {{ item.description }} complete"><i data-lucide="circle"></i></button></form><span>{{ item.description }}</span><div class="row-actions"><a href="{% url 'goal_checklist_edit' goal.pk item.pk %}" aria-label="Edit {{ item.description }}"><i data-lucide="pencil"></i></a><a href="{% url 'goal_checklist_delete' goal.pk item.pk %}" aria-label="Delete {{ item.description }}"><i data-lucide="trash-2"></i></a></div></article>{% endfor %}</div>{% else %}<p class="personal-inline-empty">No steps to do.</p>{% endif %}</section>
+    <section><h3>Completed <span class="count-chip">{{ completed_items|length }}</span></h3>{% if completed_items %}<div class="personal-checklist-list">{% for item in completed_items %}<article class="personal-checklist-item is-complete"><form method="post" action="{% url 'goal_checklist_toggle' goal.pk item.pk %}">{% csrf_token %}<button type="submit" class="personal-check-toggle" aria-label="Reopen {{ item.description }}"><i data-lucide="circle-check"></i></button></form><span>{{ item.description }}</span><div class="row-actions"><a href="{% url 'goal_checklist_edit' goal.pk item.pk %}" aria-label="Edit {{ item.description }}"><i data-lucide="pencil"></i></a><a href="{% url 'goal_checklist_delete' goal.pk item.pk %}" aria-label="Delete {{ item.description }}"><i data-lucide="trash-2"></i></a></div></article>{% endfor %}</div>{% else %}<p class="personal-inline-empty">No completed steps yet.</p>{% endif %}</section>
+  </div>
+</section>
+{% endblock %}

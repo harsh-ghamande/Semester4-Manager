@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · {{ project.name }}{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow"><a class="project-back-link" href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></p><h1>{{ title }}</h1><p>Checklist items stay separate from your main Tasks list.</p></div></section>
+<section class="form-panel">
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    <div class="form-actions"><a href="{% url 'project_detail' project.pk %}" class="secondary-button">Cancel</a><button class="primary-button" type="submit">Save item</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Notes · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow">Study library</p><h1>Notes</h1><p>Keep course documents organized by subject.</p></div>{% if subjects %}<a href="{% url 'note_create' %}" class="primary-button"><i data-lucide="plus"></i>Add Notes</a>{% endif %}</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+{% if subjects %}<section class="subject-grid">{% for subject in subjects %}<a class="subject-card notes-subject-card" href="{% url 'subject_notes' subject.id %}"><div class="subject-card-top"><span class="subject-icon"><i data-lucide="folder-open"></i></span><span class="credit-chip">{{ subject.document_count }} file{{ subject.document_count|pluralize }}</span></div><h2>{{ subject.name }}</h2><p><i data-lucide="files"></i>{{ subject.document_count }} document{{ subject.document_count|pluralize }}</p></a>{% endfor %}</section>{% else %}<section class="module-empty"><span><i data-lucide="folder-plus"></i></span><h2>Create a subject first</h2><p>Your notes library uses your existing subjects. Add a subject before uploading documents.</p><a href="{% url 'subject_create' %}" class="primary-button">Create subject</a></section>{% endif %}
+{% endblock %}

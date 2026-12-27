@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Projects · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header">
+  <div><p class="eyebrow">Personal + academic management</p><h1>Projects</h1><p>Plan your work, track progress, and keep each checklist in one place.</p></div>
+  <a class="primary-button" href="{% url 'project_create' %}"><i data-lucide="plus"></i>Add project</a>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<nav class="project-status-counts" aria-label="Project status filters">
+  <a class="{% if not selected_status %}selected{% endif %}" href="{% if search %}?q={{ search|urlencode }}{% else %}{% url 'projects' %}{% endif %}"><span>All projects</span><b>{{ total_project_count }}</b></a>
+  {% for filter in status_filters %}<a class="{% if selected_status == filter.value %}selected{% endif %}" href="?status={{ filter.value }}{% if search %}&amp;q={{ search|urlencode }}{% endif %}"><span>{{ filter.label }}</span><b>{{ filter.count }}</b></a>{% endfor %}
+</nav>
+
+<form class="filter-bar project-filter" method="get">
+  <label class="visually-hidden" for="project-search">Search projects by name</label>
+  <input class="form-control" id="project-search" type="search" name="q" value="{{ search }}" placeholder="Search projects by name">
+  <label class="visually-hidden" for="project-status-filter">Filter by status</label>
+  <select class="form-control" id="project-status-filter" name="status">
+    <option value="">All statuses</option>
+    {% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="secondary-button" type="submit">Apply filters</button>
+</form>
+
+{% if projects %}
+<section class="project-grid" aria-label="Projects">
+  {% for project in projects %}
+  <article class="project-card">
+    <div class="project-card-top">
+      <span class="project-status-badge {{ project.status }}">{{ project.get_status_display }}</span>
+      <span class="difficulty {{ project.difficulty }}">{{ project.get_difficulty_display }}</span>
+    </div>
+    <h2><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></h2>
+    {% if project.description %}<p class="project-card-description">{{ project.description|truncatewords:24 }}</p>{% else %}<p class="project-card-description project-muted">No description yet.</p>{% endif %}
+    <div class="project-progress-label"><span>Checklist progress</span><b>{{ project.progress_percentage }}%</b></div>
+    <div class="project-progress-track" role="progressbar" aria-label="Project checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ project.progress_percentage }}"><span style="width:{{ project.progress_percentage }}%"></span></div>
+    <p class="project-task-count">{{ project.completed_tasks }} completed / {{ project.total_tasks }} tasks</p>
+    <div class="project-card-footer">
+      <form class="project-status-form" method="post" action="{% url 'project_status' project.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="visually-hidden" for="project-status-{{ project.pk }}">Change {{ project.name }} status</label>
+        <select id="project-status-{{ project.pk }}" name="status" class="form-control">{% for value,label in statuses %}<option value="{{ value }}" {% if project.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="secondary-button" type="submit">Update</button>
+      </form>
+      <div class="project-card-links">
+        {% if project.project_url %}<a href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer" aria-label="Open external link for {{ project.name }}"><i data-lucide="external-link"></i></a>{% endif %}
+        <a href="{% url 'project_edit' project.pk %}" aria-label="Edit {{ project.name }}"><i data-lucide="pencil"></i></a>
+        <a href="{% url 'project_delete' project.pk %}" aria-label="Delete {{ project.name }}"><i data-lucide="trash-2"></i></a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="module-empty">
+  <span><i data-lucide="folder-kanban"></i></span>
+  {% if search or selected_status %}<h2>No matching projects</h2><p>Try another search or status filter.</p><a class="secondary-button" href="{% url 'projects' %}">Clear filters</a>
+  {% else %}<h2>No projects yet</h2><p>Add your first academic or personal project to start tracking its checklist.</p><a class="primary-button" href="{% url 'project_create' %}">Add project</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

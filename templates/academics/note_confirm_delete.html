@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Delete document · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="form-panel confirm-panel"><span class="danger-icon"><i data-lucide="trash-2"></i></span><p class="eyebrow">Confirm deletion</p><h1>Delete this document?</h1><p>“{{ document.original_name }}” will be removed from {{ subject.name }} and deleted from storage.</p><form method="post">{% csrf_token %}<div class="form-actions"><a href="{% url 'subject_notes' subject.id %}" class="secondary-button">Cancel</a><button class="danger-button" type="submit">Delete document</button></div></form></section>
+{% endblock %}

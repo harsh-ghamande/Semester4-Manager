@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }} · Projects{% endblock %}
+{% block content %}
+<section class="project-detail-header">
+  <div><a class="project-back-link" href="{% url 'projects' %}"><i data-lucide="arrow-left"></i>All projects</a><p class="eyebrow">Project details</p><h1>{{ project.name }}</h1>
+    <div class="project-detail-badges"><span class="project-status-badge {{ project.status }}">{{ project.get_status_display }}</span><span class="difficulty {{ project.difficulty }}">{{ project.get_difficulty_display }}</span></div>
+  </div>
+  <div class="project-detail-actions"><a class="secondary-button" href="{% url 'project_edit' project.pk %}"><i data-lucide="pencil"></i>Edit project</a><a class="danger-button" href="{% url 'project_delete' project.pk %}"><i data-lucide="trash-2"></i>Delete</a></div>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+
+<section class="project-overview">
+  <article class="project-overview-card project-description-card"><p class="eyebrow">About this project</p>{% if project.description %}<p>{{ project.description|linebreaksbr }}</p>{% else %}<p class="project-muted">No description has been added.</p>{% endif %}
+    {% if project.project_url %}<a class="project-external-link" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Open project link</a>{% endif %}
+  </article>
+  <article class="project-overview-card"><p class="eyebrow">Project status</p><form method="post" action="{% url 'project_status' project.pk %}" class="project-detail-status-form">{% csrf_token %}<label for="{{ status_form.status.id_for_label }}">Update status</label>{{ status_form.status }}<button class="primary-button" type="submit">Save status</button></form></article>
+</section>
+
+<section class="project-progress-panel">
+  <div class="project-progress-heading"><div><p class="eyebrow">Checklist progress</p><h2>{{ project.progress_percentage }}%</h2></div><span>{{ project.completed_tasks }} completed · {{ project.pending_tasks }} pending · {{ project.total_tasks }} total</span></div>
+  <div class="project-progress-track project-progress-large" role="progressbar" aria-label="Project checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ project.progress_percentage }}"><span style="width:{{ project.progress_percentage }}%"></span></div>
+</section>
+
+<section class="project-checklist-section">
+  <div class="section-heading"><div><p class="eyebrow">Keep the next steps clear</p><h2>Project checklist</h2></div><a class="primary-button" href="{% url 'project_task_create' project.pk %}"><i data-lucide="plus"></i>Add item</a></div>
+  <div class="project-checklist-columns">
+    <article class="project-checklist-panel"><div class="project-checklist-heading"><h3>Pending</h3><span>{{ pending_items|length }}</span></div>
+      {% if pending_items %}<ul class="project-checklist">{% for item in pending_items %}<li>
+        <form method="post" action="{% url 'project_task_toggle' project.pk item.pk %}">{% csrf_token %}<label class="project-check-control"><input type="checkbox" name="completed" aria-label="Complete {{ item.description }}" onchange="this.form.submit()"><span></span></label></form>
+        <div class="project-checklist-main"><b>{{ item.description }}</b><small>Added {{ item.created_at|date:user_preferences.date_format }}</small></div>
+        <div class="project-card-links"><a href="{% url 'project_task_edit' project.pk item.pk %}" aria-label="Edit {{ item.description }}"><i data-lucide="pencil"></i></a><a href="{% url 'project_task_delete' project.pk item.pk %}" aria-label="Delete {{ item.description }}"><i data-lucide="trash-2"></i></a></div>
+      </li>{% endfor %}</ul>{% else %}<p class="project-list-empty">No pending items.</p>{% endif %}
+    </article>
+    <article class="project-checklist-panel"><div class="project-checklist-heading"><h3>Completed</h3><span>{{ completed_items|length }}</span></div>
+      {% if completed_items %}<ul class="project-checklist">{% for item in completed_items %}<li class="is-completed">
+        <form method="post" action="{% url 'project_task_toggle' project.pk item.pk %}">{% csrf_token %}<label class="project-check-control"><input type="checkbox" name="completed" checked aria-label="Reopen {{ item.description }}" onchange="this.form.submit()"><span></span></label></form>
+        <div class="project-checklist-main"><b>{{ item.description }}</b><small>Added {{ item.created_at|date:user_preferences.date_format }}</small></div>
+        <div class="project-card-links"><a href="{% url 'project_task_edit' project.pk item.pk %}" aria-label="Edit {{ item.description }}"><i data-lucide="pencil"></i></a><a href="{% url 'project_task_delete' project.pk item.pk %}" aria-label="Delete {{ item.description }}"><i data-lucide="trash-2"></i></a></div>
+      </li>{% endfor %}</ul>{% else %}<p class="project-list-empty">Completed items will appear here.</p>{% endif %}
+    </article>
+  </div>
+</section>
+{% endblock %}

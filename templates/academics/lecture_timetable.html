@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Weekly timetable · Calendar{% endblock %}
+{% block content %}
+<section class="module-header">
+  <div><p class="eyebrow">Recurring weekly schedule</p><h1>Lecture timetable</h1><p>Lectures repeat weekly and appear on their matching calendar dates.</p></div>
+  <div class="calendar-header-actions"><a class="secondary-button" href="{% url 'calendar' %}"><i data-lucide="calendar-days"></i>Calendar</a>{% if has_subjects %}<a class="primary-button" href="{% url 'lecture_create' %}"><i data-lucide="plus"></i>Add lecture</a>{% endif %}</div>
+</section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+{% if not has_subjects %}
+<section class="module-empty"><span><i data-lucide="book-plus"></i></span><h2>Create a subject first</h2><p>Weekly lectures are associated with an existing subject. Add one manually before creating a lecture.</p><a class="primary-button" href="{% url 'subject_create' %}">Create subject</a></section>
+{% else %}
+<section class="timetable-grid">
+  {% for group in weekday_groups %}<article class="timetable-day">
+    <header><h2>{{ group.label }}</h2><span>{{ group.lectures|length }} lecture{{ group.lectures|length|pluralize }}</span></header>
+    {% if group.lectures %}<div class="timetable-lecture-list">{% for lecture in group.lectures %}<article class="timetable-lecture">
+      <div class="timetable-time">{{ lecture.start_time|time:user_preferences.time_format }}<small>{{ lecture.end_time|time:user_preferences.time_format }}</small></div>
+      <div class="timetable-subject"><b>{{ lecture.subject.name }}</b><small>Lecture {{ lecture.lecture_number }}{% if lecture.room %} · {{ lecture.room }}{% endif %}</small></div>
+      <div class="row-actions"><a href="{% url 'lecture_edit' lecture.pk %}" aria-label="Edit {{ lecture.subject.name }} lecture"><i data-lucide="pencil"></i></a><a href="{% url 'lecture_delete' lecture.pk %}" aria-label="Delete {{ lecture.subject.name }} lecture"><i data-lucide="trash-2"></i></a></div>
+    </article>{% endfor %}</div>{% else %}<p class="timetable-empty">No lectures scheduled.</p>{% endif %}
+  </article>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

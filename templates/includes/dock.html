@@ -1,0 +1,12 @@
+<nav class="nav-dock" aria-label="Primary navigation">
+  <a href="{% url 'dashboard' %}" class="dock-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" data-tooltip="Dashboard" aria-label="Dashboard"><i data-lucide="layout-dashboard"></i></a>
+  <a href="{% url 'subject_list' %}" class="dock-item {% if request.resolver_match.url_name == 'subject_list' %}active{% endif %}" data-tooltip="Subjects" aria-label="Subjects"><i data-lucide="book-open"></i></a>
+  <a href="{% url 'notes_home' %}" class="dock-item {% if request.resolver_match.url_name == 'notes_home' or request.resolver_match.url_name == 'subject_notes' %}active{% endif %}" data-tooltip="Notes" aria-label="Notes"><i data-lucide="notebook-pen"></i></a>
+  <a href="{% url 'task_list' %}" class="dock-item {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}" data-tooltip="Tasks" aria-label="Tasks"><i data-lucide="check-square"></i></a>
+  <a href="{% url 'assignment_list' %}" class="dock-item {% if request.resolver_match.url_name == 'assignment_list' %}active{% endif %}" data-tooltip="Assignments" aria-label="Assignments"><i data-lucide="file-text"></i></a>
+  <a href="{% url 'calendar' %}" class="dock-item {% if '/calendar/' in request.path %}active{% endif %}" data-tooltip="Calendar" aria-label="Calendar"><i data-lucide="calendar-days"></i></a>
+  <a href="{% url 'projects' %}" class="dock-item {% if '/projects/' in request.path %}active{% endif %}" data-tooltip="Projects" aria-label="Projects"><i data-lucide="folder-kanban"></i></a>
+  <a href="{% url 'progress' %}" class="dock-item {% if request.resolver_match.url_name == 'progress' %}active{% endif %}" data-tooltip="Progress" aria-label="Progress"><i data-lucide="chart-no-axes-combined"></i></a>
+  <a href="{% url 'personal_development' %}" class="dock-item {% if '/personal-development/' in request.path %}active{% endif %}" data-tooltip="Personal Development" aria-label="Personal Development"><i data-lucide="sparkles"></i></a>
+  <a href="{% url 'settings' %}" class="dock-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" data-tooltip="Settings" aria-label="Settings"><i data-lucide="settings-2"></i></a>
+</nav>

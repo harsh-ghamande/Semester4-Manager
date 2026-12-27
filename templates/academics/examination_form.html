@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow">Examination management</p><h1>{{ title }}</h1><p>University subjects are optional; external examinations can stand alone.</p></div></section>
+<section class="form-panel">
+  <form method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    {% if examination and examination.completed %}<p class="upload-help">Status: {{ examination.status }}. Enter marks to declare the result; maximum {{ examination.total_marks }}.</p>{% endif %}
+    <div class="form-actions"><a href="{% url 'examination_dashboard' %}" class="secondary-button">Cancel</a><button class="primary-button" type="submit">Save examination</button></div>
+  </form>
+</section>
+{% endblock %}

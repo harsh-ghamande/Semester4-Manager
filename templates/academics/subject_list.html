@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Subjects · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow">Academic space</p><h1>Subjects <span class="count-chip">{{ subjects|length }}</span></h1><p>Create only the subjects you want to manage this semester.</p></div><a href="{% url 'subject_create' %}" class="primary-button"><i data-lucide="plus"></i>Add subject</a></section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+{% if subjects %}<section class="subject-grid">{% for subject in subjects %}<article class="subject-card"><span class="subject-icon"><i data-lucide="book-open"></i></span><div class="subject-card-top"><span class="credit-chip">{{ subject.credits }} credits</span><div class="row-actions"><a href="{% url 'subject_edit' subject.id %}" aria-label="Edit {{ subject.name }}"><i data-lucide="pencil"></i></a><a href="{% url 'subject_delete' subject.id %}" aria-label="Delete {{ subject.name }}"><i data-lucide="trash-2"></i></a></div></div><h2>{{ subject.name }}</h2><p><i data-lucide="user-round"></i>{{ subject.faculty_name }}</p></article>{% endfor %}</section>{% else %}<section class="module-empty"><span><i data-lucide="book-plus"></i></span><h2>Your subjects will appear here</h2><p>Start by adding a subject manually—nothing is added automatically.</p><a href="{% url 'subject_create' %}" class="primary-button">Add your first subject</a></section>{% endif %}
+{% endblock %}

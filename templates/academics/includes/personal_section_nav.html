@@ -1,0 +1,5 @@
+<nav class="personal-section-nav" aria-label="Personal Development sections">
+  {% for key, label in sections %}
+    <a href="{% url 'personal_development' %}?section={{ key }}" class="{% if active_section == key %}active{% endif %}" {% if active_section == key %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

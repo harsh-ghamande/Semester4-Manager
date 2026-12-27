@@ -1,0 +1,285 @@
+/* ==========================================================================
+   Semester4 Manager — Personal Development Styles (Glassmorphism Edition)
+   Inherits global glass system and theme variables from app.css.
+   ========================================================================== */
+
+.personal-header .primary-button { flex-shrink: 0; }
+
+.personal-section-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: -4px 0 24px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  scrollbar-width: none;
+}
+.personal-section-nav::-webkit-scrollbar { display: none; }
+.personal-section-nav a {
+  flex: 0 0 auto;
+  padding: 9px 15px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-glass);
+}
+.personal-section-nav a:hover,
+.personal-section-nav a.active {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.personal-section-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.personal-section-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.personal-section-heading p:not(.eyebrow) {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.personal-filter { align-items: center; }
+.personal-filter label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.personal-filter select {
+  min-width: 150px;
+  max-width: 230px;
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 11px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font: 12.5px 'DM Sans', sans-serif;
+}
+
+.personal-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+.personal-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.personal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow-hover), 0 0 0 1px var(--glass-stroke);
+}
+
+.personal-card-top {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.personal-category,
+.personal-status-badge,
+.personal-activity-date {
+  max-width: 70%;
+  overflow: hidden;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.personal-status-badge.completed { background: rgba(218, 240, 225, 0.88); color: #296b4e; }
+.personal-status-badge.in_progress { background: rgba(250, 239, 210, 0.88); color: #8c6419; }
+.personal-status-badge.not_started { background: var(--glass-bg-inset); color: var(--muted); }
+.personal-activity-date { background: rgba(220, 238, 248, 0.86); color: #2d5f7a; }
+
+[data-theme="dark"] .personal-status-badge.completed { background: rgba(74, 152, 110, 0.24); color: #a4dfc0; }
+[data-theme="dark"] .personal-status-badge.in_progress { background: rgba(186, 142, 54, 0.24); color: #edd08c; }
+[data-theme="dark"] .personal-activity-date { background: rgba(68, 138, 174, 0.24); color: #9ed0e8; }
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .personal-status-badge.completed { background: rgba(74, 152, 110, 0.24); color: #a4dfc0; }
+  [data-theme="system"] .personal-status-badge.in_progress { background: rgba(186, 142, 54, 0.24); color: #edd08c; }
+  [data-theme="system"] .personal-activity-date { background: rgba(68, 138, 174, 0.24); color: #9ed0e8; }
+}
+
+.personal-card h3 {
+  margin: 16px 0 7px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.personal-card h3 a { color: inherit; text-decoration: none; }
+.personal-card h3 a:hover { color: var(--accent); }
+
+.personal-card-description,
+.personal-card-notes,
+.personal-card-source {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.personal-card-notes {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border-soft);
+}
+.personal-card-source { margin-top: -3px; font-weight: 600; color: var(--ink-soft); }
+.personal-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 7px 0 13px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.personal-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: auto 0 7px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.personal-progress-label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.personal-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid var(--glass-border-soft);
+}
+.personal-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent) 0%, #589477 100%);
+  transition: width 0.35s var(--ease-glass);
+}
+
+.personal-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+.personal-card-actions .secondary-button { padding: 8px 11px; font-size: 11.5px; }
+.personal-card-spacer { flex: 1; }
+.personal-complete-form { margin-top: 10px; }
+.personal-complete-form .text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.personal-complete-form svg { width: 14px; }
+
+.skill-proficiency { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+.skill-proficiency > div { display: grid; gap: 3px; }
+.skill-proficiency small { color: var(--muted); font-size: 10.5px; }
+.skill-proficiency b { font-size: 12.5px; color: var(--ink); }
+.skill-proficiency svg { width: 15px; color: var(--muted); }
+
+.personal-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.personal-external-link:hover { text-decoration: underline; }
+.personal-external-link svg { width: 14px; }
+.personal-empty { min-height: 270px; }
+
+.personal-goal-summary,
+.personal-checklist-section {
+  margin: 22px 0;
+  padding: 24px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.personal-goal-summary > p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+.personal-goal-summary .personal-progress-label { margin-top: 17px; }
+.personal-goal-summary form { margin-top: 17px; }
+.personal-header-actions { display: flex; gap: 8px; }
+.personal-header-actions .secondary-button,
+.personal-header-actions .primary-button { white-space: nowrap; }
+.personal-checklist-add { display: flex; align-items: flex-end; gap: 10px; margin: 0 0 20px; }
+.personal-checklist-add .form-field { flex: 1; margin: 0; }
+.personal-checklist-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.personal-checklist-columns h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.personal-checklist-list { overflow: hidden; border: 1px solid var(--glass-border-soft); border-radius: 16px; background: var(--glass-bg-inset); }
+.personal-checklist-item { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 11px 13px; border-bottom: 1px solid var(--glass-divider); }
+.personal-checklist-item:last-child { border-bottom: 0; }
+.personal-checklist-item > span { min-width: 0; flex: 1; font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+.personal-checklist-item.is-complete > span { color: var(--muted); text-decoration: line-through; }
+.personal-checklist-item form { margin: 0; }
+.personal-check-toggle {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+.personal-check-toggle:hover { background: var(--glass-bg-inset-hover); }
+.personal-check-toggle svg { width: 17px; }
+.personal-checklist-item .row-actions { flex: 0 0 auto; }
+.personal-inline-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--glass-divider);
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.personal-form-panel { max-width: 720px; }
+
+@media (max-width: 760px) {
+  .personal-header-actions { width: 100%; }
+  .personal-header-actions > * { flex: 1; }
+  .personal-checklist-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .personal-header .primary-button { width: 100%; }
+  .personal-filter { display: grid; grid-template-columns: 1fr 1fr; }
+  .personal-filter select { min-width: 0; max-width: none; }
+  .personal-filter .secondary-button { grid-column: span 2; }
+  .personal-card-grid { grid-template-columns: 1fr; }
+  .personal-goal-summary, .personal-checklist-section, .personal-card { padding: 18px; }
+  .personal-checklist-add { align-items: stretch; flex-direction: column; }
+  .personal-checklist-add .primary-button { width: 100%; }
+}

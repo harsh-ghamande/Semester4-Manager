@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard · Semester4 Manager{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<section class="hero-glass glass-surface reveal-section" style="--reveal-delay: 40ms;">
+  <div class="hero-main">
+    <p class="hero-date-pill"><span class="hero-date-dot" aria-hidden="true"></span>{{ now|date:user_preferences.date_format }}</p>
+    <h1><span id="greeting">Good morning</span>, {{ user_preferences.full_name|default:"there" }}.</h1>
+    <p class="hero-copy">Here’s a calm overview of your academic day.</p>
+  </div>
+  <div class="clock-card">
+    <div class="clock-top"><i data-lucide="clock-3"></i><span>Local time</span><span class="clock-live-dot" aria-hidden="true"></span></div>
+    <span id="clock" aria-live="polite">--:--:--</span>
+    <small>Asia/Kolkata</small>
+  </div>
+</section>
+
+<section class="stats-shell glass-surface reveal-section" style="--reveal-delay: 110ms;" aria-label="Academic overview">
+  <div class="stats-shell-header">
+    <p class="eyebrow">Academic overview</p>
+  </div>
+  <div class="stat-grid">
+    <a class="stat-card" href="{% url 'task_list' %}">
+      <div class="stat-card-top">
+        <span class="stat-icon peach"><i data-lucide="list-todo"></i></span>
+        <i class="card-arrow" data-lucide="arrow-up-right"></i>
+      </div>
+      <div class="stat-card-body">
+        <b>{{ stats.pending_tasks }}</b>
+        <small>Total pending tasks</small>
+      </div>
+    </a>
+    <a class="stat-card" href="{% url 'assignment_list' %}">
+      <div class="stat-card-top">
+        <span class="stat-icon lavender"><i data-lucide="clipboard-list"></i></span>
+        <i class="card-arrow" data-lucide="arrow-up-right"></i>
+      </div>
+      <div class="stat-card-body">
+        <b>{{ stats.pending_assignments }}</b>
+        <small>Pending assignments</small>
+      </div>
+    </a>
+    <a class="stat-card" href="{% url 'subject_list' %}">
+      <div class="stat-card-top">
+        <span class="stat-icon blue"><i data-lucide="book-marked"></i></span>
+        <i class="card-arrow" data-lucide="arrow-up-right"></i>
+      </div>
+      <div class="stat-card-body">
+        <b>{{ stats.subjects }}</b>
+        <small>Total subjects</small>
+      </div>
+    </a>
+    <a class="stat-card" href="{% url 'projects' %}">
+      <div class="stat-card-top">
+        <span class="stat-icon green"><i data-lucide="folder-dot"></i></span>
+        <i class="card-arrow" data-lucide="arrow-up-right"></i>
+      </div>
+      <div class="stat-card-body">
+        <b>{{ stats.projects }}</b>
+        <small>Active projects</small>
+      </div>
+    </a>
+    <a class="stat-card" href="#deadlines">
+      <div class="stat-card-top">
+        <span class="stat-icon yellow"><i data-lucide="alarm-clock"></i></span>
+        <i class="card-arrow" data-lucide="arrow-down-right"></i>
+      </div>
+      <div class="stat-card-body">
+        <b>{{ stats.deadlines }}</b>
+        <small>Upcoming deadlines</small>
+      </div>
+    </a>
+    <a class="stat-card" href="{% url 'task_list' %}?status=completed">
+      <div class="stat-card-top">
+        <span class="stat-icon rose"><i data-lucide="circle-check-big"></i></span>
+        <i class="card-arrow" data-lucide="arrow-up-right"></i>
+      </div>
+      <div class="stat-card-body">
+        <b>{{ stats.completed_tasks }}</b>
+        <small>Completed tasks</small>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="content-grid">
+  <article class="panel glass-surface reveal-section" style="--reveal-delay: 170ms;">
+    <div class="panel-head">
+      <div><p class="eyebrow">Schedule</p><h2>Upcoming lectures</h2></div>
+      <a href="{% url 'calendar' %}">View calendar <i data-lucide="arrow-right"></i></a>
+    </div>
+    {% if nearest_activity %}<p class="dashboard-nearest">Nearest activity: <a href="{{ nearest_activity.url }}">{{ nearest_activity.title }}</a> · {{ nearest_activity.event_date|date:user_preferences.date_format }}{% if nearest_activity.start_time %}, {{ nearest_activity.start_time|time:user_preferences.time_format }}{% endif %}</p>{% endif %}
+    {% if lectures %}
+    <div class="schedule-list">
+      {% for lecture in lectures %}
+      <a class="lecture-row dashboard-schedule-link" href="{{ lecture.url }}">
+        <span class="date-box preference-date"><b>{{ lecture.event_date|date:user_preferences.date_format }}</b><small>{{ lecture.event_date|date:"D" }}</small></span>
+        <span class="row-main"><b>{{ lecture.subject_name }}</b><small>Lecture {{ lecture.lecture_number }}{% if lecture.location %} · {{ lecture.location }}{% endif %}</small></span>
+        <span class="time-range">{{ lecture.start_time|time:user_preferences.time_format }} – {{ lecture.end_time|time:user_preferences.time_format }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span><i data-lucide="calendar-clock"></i></span><b>No upcoming lectures</b><p>Add lectures when your timetable is ready.</p></div>
+    {% endif %}
+    {% if upcoming_calendar_events %}
+    <div class="dashboard-event-list">
+      <p class="eyebrow">Upcoming events</p>
+      {% for event in upcoming_calendar_events %}
+      <a href="{{ event.url }}">
+        <span>{{ event.event_date|date:user_preferences.date_format }}</span>
+        <b>{{ event.title }}</b>
+        <small>{{ event.category_label }}{% if event.start_time %} · {{ event.start_time|time:user_preferences.time_format }}{% elif event.all_day %} · All day{% endif %}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="panel quick-panel glass-surface reveal-section" style="--reveal-delay: 220ms;">
+    <div class="panel-head">
+      <div><p class="eyebrow">Shortcuts</p><h2>Quick actions</h2></div>
+    </div>
+    <div class="quick-grid">
+      <a href="{% url 'task_create' %}"><i data-lucide="plus"></i> Add task</a>
+      <a href="{% url 'assignment_create' %}"><i data-lucide="plus"></i> Add assignment</a>
+      <a href="{% url 'note_create' %}"><i data-lucide="plus"></i> Add note</a>
+      <a href="{% url 'projects' %}"><i data-lucide="plus"></i> Add project</a>
+      <a href="{% url 'calendar_event_create' %}"><i data-lucide="plus"></i> Add event</a>
+    </div>
+    <a class="exam-dashboard-link" href="{% url 'examination_dashboard' %}">
+      <span><i data-lucide="graduation-cap"></i> {{ stats.upcoming_examinations }} upcoming examination{{ stats.upcoming_examinations|pluralize }}</span>
+      {% if nearest_examination %}<small>Next: {{ nearest_examination.name }} · {{ nearest_examination.exam_date|date:user_preferences.date_format }}</small>{% else %}<small>No upcoming examinations</small>{% endif %}
+    </a>
+  </article>
+
+  <article class="panel glass-surface reveal-section" style="--reveal-delay: 270ms;" id="deadlines">
+    <div class="panel-head">
+      <div><p class="eyebrow">Keep ahead</p><h2>Upcoming deadlines</h2></div>
+      <a href="{% url 'assignment_list' %}">View assignments <i data-lucide="arrow-right"></i></a>
+    </div>
+    {% if deadlines %}
+    <div class="deadline-list">
+      {% for item in deadlines %}
+      <div class="deadline-row">
+        <span class="deadline-icon"><i data-lucide="{% if item.subject %}file-text{% else %}folder-kanban{% endif %}"></i></span>
+        <span class="row-main"><b>{% if item.subject %}{{ item.description }}{% else %}{{ item.name }}{% endif %}</b><small>{% if item.subject %}{{ item.subject.name }}{% else %}Project{% endif %} · Due {{ item.deadline|date:user_preferences.date_format }}, {{ item.deadline|time:user_preferences.time_format }}</small></span>
+        <span class="priority {% if item.subject %}{{ item.difficulty }}{% else %}{{ item.priority }}{% endif %}">{% if item.subject %}{{ item.get_difficulty_display }}{% else %}{{ item.get_priority_display }}{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span><i data-lucide="flag"></i></span><b>Nothing is due yet</b><p>Assignments and project deadlines will appear here.</p></div>
+    {% endif %}
+  </article>
+
+  <article class="panel glass-surface reveal-section" style="--reveal-delay: 320ms;">
+    <div class="panel-head">
+      <div><p class="eyebrow">Focus list</p><h2>Pending tasks</h2></div>
+      <a href="{% url 'task_list' %}">View all <i data-lucide="arrow-right"></i></a>
+    </div>
+    {% if tasks %}
+    <div class="task-list">
+      {% for task in tasks %}
+      <div class="task-row">
+        <form action="{% url 'task_toggle' task.id %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{% url 'dashboard' %}"><button class="check-button" aria-label="Mark {{ task.description }} complete"><i data-lucide="circle"></i></button></form>
+        <span class="row-main"><b>{{ task.description }}</b><small>{{ task.get_category_display }}</small></span>
+        <span class="priority {{ task.priority }}">{{ task.get_priority_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span><i data-lucide="list-checks"></i></span><b>Your list is clear</b><p>Pending tasks will show up here.</p></div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+window.DASHBOARD_CLOCK_CONFIG = {
+  timeZone: 'Asia/Kolkata',
+  hour12:{% if user_preferences.time_format == 'g:i A' %}true{% else %}false{% endif %}
+};
+</script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

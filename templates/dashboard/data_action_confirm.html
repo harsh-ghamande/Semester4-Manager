@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · Settings{% endblock %}
+{% block content %}
+<section class="form-panel confirm-panel data-confirm-panel">
+  <span class="danger-icon"><i data-lucide="triangle-alert"></i></span>
+  <p class="eyebrow">Settings · Data management</p>
+  <h1>{{ title }}</h1>
+  <p>{{ description }}</p>
+  <form method="post" action="{% url action_url %}">
+    {% csrf_token %}
+    <div class="form-field">
+      {{ form.confirmation.label_tag }}
+      {{ form.confirmation }}
+      <small>Enter <strong>{{ expected_phrase }}</strong> exactly to continue.</small>
+      {% for error in form.confirmation.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="form-actions">
+      <a class="secondary-button" href="{% url cancel_url %}">Cancel</a>
+      <button class="danger-button" type="submit">Confirm permanently</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

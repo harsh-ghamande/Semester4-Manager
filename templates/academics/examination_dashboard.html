@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Examinations · Semester4 Manager{% endblock %}
+{% block content %}
+<section class="module-header"><div><p class="eyebrow">Academic planning</p><h1>Examinations</h1><p>Plan upcoming exams and keep results in one place.</p></div><a href="{% url 'examination_create' %}" class="primary-button"><i data-lucide="plus"></i>Add examination</a></section>
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+{% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<section class="exam-stat-grid">
+  <article class="exam-stat-card"><span>Upcoming</span><b>{{ stats.upcoming }}</b></article>
+  <article class="exam-stat-card"><span>Awaiting results</span><b>{{ stats.awaiting_results }}</b></article>
+  <article class="exam-stat-card"><span>Results declared</span><b>{{ stats.results_declared }}</b></article>
+  <article class="exam-stat-card"><span>Average score</span><b>{% if stats.has_average_percentage %}{{ stats.average_percentage|floatformat:1 }}%{% else %}—{% endif %}</b></article>
+</section>
+
+<section class="exam-section">
+  <div class="section-heading"><div><p class="eyebrow">Coming up</p><h2>Upcoming examinations</h2></div></div>
+  {% if upcoming_examinations %}<div class="exam-card-grid">{% for examination in upcoming_examinations %}<article class="exam-card"><div class="exam-card-top"><span class="exam-category-badge {{ examination.category }}">{{ examination.get_category_display }}</span><span class="exam-countdown">{% if examination.days_until == 0 %}Today{% elif examination.days_until == 1 %}Tomorrow{% else %}{{ examination.days_until }} days{% endif %}</span></div><h3>{{ examination.name }}</h3><p class="exam-meta">{% if examination.subject %}{{ examination.subject.name }} · {% endif %}{{ examination.get_exam_type_display }}</p><p class="exam-date"><i data-lucide="calendar-days"></i>{{ examination.exam_date|date:user_preferences.date_format }}{% if examination.start_time %} · {{ examination.start_time|time:user_preferences.time_format }}{% endif %}</p><div class="exam-actions"><form method="post" action="{% url 'examination_complete' examination.id %}">{% csrf_token %}<button class="secondary-button" type="submit">Mark completed</button></form><a class="text-action" href="{% url 'examination_edit' examination.id %}">Edit</a></div></article>{% endfor %}</div>{% else %}<div class="module-empty compact-empty"><span><i data-lucide="calendar-check"></i></span><h2>No upcoming examinations</h2><p>Add an exam to see its date and countdown here.</p><a class="primary-button" href="{% url 'examination_create' %}">Add examination</a></div>{% endif %}
+</section>
+
+<section class="exam-columns">
+  <article class="exam-section"><div class="section-heading"><div><p class="eyebrow">Completed</p><h2>Awaiting results</h2></div></div>{% if awaiting_results %}<div class="exam-compact-list">{% for examination in awaiting_results %}<div class="exam-compact-row"><span><b>{{ examination.name }}</b><small>{% if examination.subject %}{{ examination.subject.name }} · {% endif %}{{ examination.exam_date|date:user_preferences.date_format }}</small></span><a class="text-action" href="{% url 'examination_edit' examination.id %}">Enter result</a></div>{% endfor %}</div>{% else %}<p class="muted-empty">No completed exams awaiting results.</p>{% endif %}</article>
+  <article class="exam-section"><div class="section-heading"><div><p class="eyebrow">Published</p><h2>Results declared</h2></div></div>{% if results_declared %}<div class="exam-compact-list">{% for examination in results_declared|slice:":5" %}<div class="exam-compact-row"><span><b>{{ examination.name }}</b><small>{{ examination.marks_obtained }} / {{ examination.total_marks }} · {{ examination.percentage|floatformat:1 }}% · {{ examination.outcome }}</small></span><a class="text-action" href="{% url 'examination_edit' examination.id %}">Edit</a></div>{% endfor %}</div>{% else %}<p class="muted-empty">No results entered yet.</p>{% endif %}</article>
+</section>
+
+<section class="exam-section history-section">
+  <div class="section-heading"><div><p class="eyebrow">Keep your records</p><h2>Examination history</h2></div></div>
+  <form class="filter-bar" method="get">
+    <select name="status"><option value="all" {% if selected_status == 'all' %}selected{% endif %}>All statuses</option><option value="upcoming" {% if selected_status == 'upcoming' %}selected{% endif %}>Upcoming</option><option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed · awaiting results</option><option value="results" {% if selected_status == 'results' %}selected{% endif %}>Results declared</option></select>
+    <select name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if selected_subject == subject.id|stringformat:'s' %}selected{% endif %}>{{ subject.name }}</option>{% endfor %}</select>
+    <select name="type"><option value="">All types</option>{% for value,label in exam_types %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <input type="date" name="date" value="{{ selected_date }}" aria-label="Filter by examination date">
+    <button class="secondary-button" type="submit">Filter</button>
+  </form>
+  {% if examinations %}<div class="exam-history-list">{% for examination in examinations %}<article class="exam-history-row"><div class="exam-history-main"><h3>{{ examination.name }}</h3><span>{% if examination.subject %}{{ examination.subject.name }} · {% endif %}{{ examination.get_category_display }} · {{ examination.get_exam_type_display }} · {{ examination.exam_date|date:user_preferences.date_format }}</span></div><span class="exam-status-badge {% if examination.result_declared %}declared{% elif examination.completed %}awaiting{% else %}upcoming{% endif %}">{{ examination.status }}</span>{% if examination.result_declared %}<span class="exam-score">{{ examination.marks_obtained }}/{{ examination.total_marks }} · {{ examination.outcome }}</span>{% endif %}<div class="exam-row-actions">{% if not examination.completed and examination.exam_date <= today %}<form method="post" action="{% url 'examination_complete' examination.id %}">{% csrf_token %}<button class="text-action" type="submit">Mark completed</button></form>{% endif %}<div class="row-actions"><a href="{% url 'examination_edit' examination.id %}" aria-label="Edit {{ examination.name }}"><i data-lucide="pencil"></i></a><a href="{% url 'examination_delete' examination.id %}" aria-label="Delete {{ examination.name }}"><i data-lucide="trash-2"></i></a></div></div></article>{% endfor %}</div>{% else %}<div class="module-empty compact-empty"><span><i data-lucide="search-x"></i></span><h2>No examinations found</h2><p>Try changing the filters or add an examination.</p></div>{% endif %}
+</section>
+{% endblock %}
